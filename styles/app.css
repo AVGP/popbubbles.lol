@@ -557,6 +557,30 @@
     }
   }
 
+  /* Header Ko-fi link */
+  .kofi-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    margin-inline-start: auto;
+    min-block-size: 2.75rem;
+    padding-inline: 0.3rem;
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .kofi-link:hover {
+      color: var(--ink);
+    }
+  }
+
   /* Footer */
   .app-footer {
     display: flex;
@@ -569,8 +593,24 @@
     color: var(--ink-muted);
   }
 
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn.kofi-btn {
+    min-block-size: 2.5rem;
+    padding-inline: 0.9rem;
+    font-size: 0.86rem;
+    background: var(--surface-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   .install-btn {
-    min-block-size: 2.35rem;
+    min-block-size: 2.5rem;
     padding-inline: 0.85rem;
     font-size: 0.84rem;
   }

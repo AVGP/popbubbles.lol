@@ -232,6 +232,17 @@
         align-items: center;
         gap: 0.4rem;
       }
+      .kofi-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        margin-inline-start: auto;
+        min-block-size: 2.75rem;
+        color: var(--accent);
+        font-size: 0.88rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
       .app-main {
         flex: 1 0 auto;
         display: flex;
@@ -429,6 +440,15 @@
       <h1 class="brand">popbubbles<span class="brand-tld">.lol</span></h1>
     </div>
 
+    <a class="kofi-link" href="https://ko-fi.com/splitti" target="_blank" rel="noopener noreferrer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h13v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/>
+        <path d="M16 9.5h2.2a2.8 2.8 0 0 1 0 5.5H16"/>
+        <path d="M9.5 14.5c-1.5-1.1-2.5-2-2.5-3.1a1.4 1.4 0 0 1 2.5-.9 1.4 1.4 0 0 1 2.5.9c0 1.1-1 2-2.5 3.1z" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Tip on Ko-fi</span>
+    </a>
+
     <nav class="topbar-actions" aria-label="App controls">
       <button type="button" id="sound-toggle" class="pill-btn icon-only" aria-pressed="true" aria-label="Pop sound">
         <svg class="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -548,7 +568,17 @@
     <p class="footer-note">
       Works offline · Stores scores in <code>lol.popbubbles.score</code>
     </p>
-    <button type="button" id="install-btn" class="pill-btn install-btn" hidden>Install app</button>
+    <div class="footer-actions">
+      <a class="pill-btn kofi-btn" href="https://ko-fi.com/splitti" target="_blank" rel="noopener noreferrer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h13v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/>
+          <path d="M16 9.5h2.2a2.8 2.8 0 0 1 0 5.5H16"/>
+          <path d="M9.5 14.5c-1.5-1.1-2.5-2-2.5-3.1a1.4 1.4 0 0 1 2.5-.9 1.4 1.4 0 0 1 2.5.9c0 1.1-1 2-2.5 3.1z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Buy me a tea on Ko-Fi</span>
+      </a>
+      <button type="button" id="install-btn" class="pill-btn install-btn" hidden>Install app</button>
+    </div>
   </footer>
 
   <!-- Style & Preferences Popover -->
