@@ -1,0 +1,37 @@
+{
+  "lexicon": 1,
+  "id": "lol.popbubbles.score",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A user's bubble wrap popping score stored in their ATproto repository.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["count", "updatedAt"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total cumulative number of bubbles popped."
+          },
+          "sparkleCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total cumulative number of golden sparkle bubbles popped."
+          },
+          "sheetsCleared": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total number of full bubble wrap sheets cleared."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "ISO 8601 UTC timestamp of the latest score update."
+          }
+        }
+      }
+    }
+  }
+}

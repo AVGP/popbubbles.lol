@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Pop cute tactile bubble wrap, rack up your score, and save it to lol.popbubbles.score in your ATproto repo. Works offline and over slow 3G.">
+  <meta name="theme-color" content="#FFF8F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171326" media="(prefers-color-scheme: dark)">
+  <title>PopBubbles.lol — Cute Bubble Wrap Popper</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <script>
+    {
+      const savedScheme = localStorage.getItem('popbubbles:color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        document.documentElement.dataset.scheme = savedScheme;
+      }
+      const savedPack = localStorage.getItem('popbubbles:pack');
+      if (savedPack) document.documentElement.dataset.pack = savedPack;
+      if (localStorage.getItem('popbubbles:faces') === '1') {
+        document.documentElement.dataset.faces = '1';
+      }
+    }
+  </script>
+  <style>
+    @layer reset, tokens, base, layout, components, utilities;
+
+    @layer reset {
+      html, body, h1, h2, h3, p, ul, ol, figure, fieldset { margin: 0; padding: 0; }
+      html { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+      body, button, input, form, fieldset, dialog, div, section, header, main, footer, label, a, dl, dt, dd { box-sizing: border-box; }
+      button, input { font: inherit; color: inherit; }
+    }
+
+    @layer tokens {
+      :root {
+        color-scheme: light dark;
+        --font-cute: ui-rounded, 'Hiragino Maru Gothic ProN', 'Quicksand', 'Arial Rounded MT', 'Nunito', system-ui, -apple-system, sans-serif;
+        --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+        --bg-light: #fff8f3;
+        --bg-dark: #171326;
+        --surface-light: #ffffff;
+        --surface-dark: #231d38;
+        --surface-soft-light: #fff0f6;
+        --surface-soft-dark: #2d2547;
+        --ink-light: #341931;
+        --ink-dark: #faf5ff;
+        --ink-muted-light: #6b4b68;
+        --ink-muted-dark: #cabde0;
+        --accent-light: #d62472;
+        --accent-dark: #ff7eb6;
+        --accent-ink-light: #ffffff;
+        --accent-ink-dark: #250819;
+        --mint-light: #0f8a6b;
+        --mint-dark: #5eead4;
+        --border-light: #e7c5d8;
+        --border-dark: #4c3e73;
+        --sheet-bg-light: rgba(255, 255, 255, 0.78);
+        --sheet-bg-dark: rgba(45, 37, 71, 0.72);
+        --sheet-border-light: #dfc0d4;
+        --sheet-border-dark: #5c4d88;
+
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-soft: var(--surface-soft-light);
+        --ink: var(--ink-light);
+        --ink-muted: var(--ink-muted-light);
+        --accent: var(--accent-light);
+        --accent-ink: var(--accent-ink-light);
+        --mint: var(--mint-light);
+        --border: var(--border-light);
+        --sheet-bg: var(--sheet-bg-light);
+        --sheet-border: var(--sheet-border-light);
+
+        --bubble-hi-light: #ffffff;
+        --bubble-mid-light: #ffd9ec;
+        --bubble-edge-light: #f08dbb;
+        --bubble-rim-light: #c95d91;
+        --bubble-pop-light: #f4e2ec;
+        --bubble-hi-dark: #ffe7f4;
+        --bubble-mid-dark: #91529d;
+        --bubble-edge-dark: #5e347a;
+        --bubble-rim-dark: #d98fd6;
+        --bubble-pop-dark: #2a2142;
+
+        --bubble-hi: var(--bubble-hi-light);
+        --bubble-mid: var(--bubble-mid-light);
+        --bubble-edge: var(--bubble-edge-light);
+        --bubble-rim: var(--bubble-rim-light);
+        --bubble-pop: var(--bubble-pop-light);
+
+        --radius-sm: 0.75rem;
+        --radius-md: 1.25rem;
+        --radius-lg: 1.75rem;
+        --radius-pill: 999px;
+        --bubble-cols: 6;
+        --bubble-gap: clamp(0.32rem, 1.3vw, 0.58rem);
+        --bubble-size: clamp(2.85rem, 12vw, 3.7rem);
+        --in-oklab: ;
+        --in-oklch: ;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-scheme="light"]) {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-soft: var(--surface-soft-dark);
+          --ink: var(--ink-dark);
+          --ink-muted: var(--ink-muted-dark);
+          --accent: var(--accent-dark);
+          --accent-ink: var(--accent-ink-dark);
+          --mint: var(--mint-dark);
+          --border: var(--border-dark);
+          --sheet-bg: var(--sheet-bg-dark);
+          --sheet-border: var(--sheet-border-dark);
+          --bubble-hi: var(--bubble-hi-dark);
+          --bubble-mid: var(--bubble-mid-dark);
+          --bubble-edge: var(--bubble-edge-dark);
+          --bubble-rim: var(--bubble-rim-dark);
+          --bubble-pop: var(--bubble-pop-dark);
+        }
+      }
+
+      :root[data-scheme="light"] { color-scheme: light; }
+      :root[data-scheme="dark"] {
+        color-scheme: dark;
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-soft: var(--surface-soft-dark);
+        --ink: var(--ink-dark);
+        --ink-muted: var(--ink-muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --mint: var(--mint-dark);
+        --border: var(--border-dark);
+        --sheet-bg: var(--sheet-bg-dark);
+        --sheet-border: var(--sheet-border-dark);
+        --bubble-hi: var(--bubble-hi-dark);
+        --bubble-mid: var(--bubble-mid-dark);
+        --bubble-edge: var(--bubble-edge-dark);
+        --bubble-rim: var(--bubble-rim-dark);
+        --bubble-pop: var(--bubble-pop-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-soft: light-dark(var(--surface-soft-light), var(--surface-soft-dark));
+          --ink: light-dark(var(--ink-light), var(--ink-dark));
+          --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+          --mint: light-dark(var(--mint-light), var(--mint-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --sheet-bg: light-dark(var(--sheet-bg-light), var(--sheet-bg-dark));
+          --sheet-border: light-dark(var(--sheet-border-light), var(--sheet-border-dark));
+          --bubble-hi: light-dark(var(--bubble-hi-light), var(--bubble-hi-dark));
+          --bubble-mid: light-dark(var(--bubble-mid-light), var(--bubble-mid-dark));
+          --bubble-edge: light-dark(var(--bubble-edge-light), var(--bubble-edge-dark));
+          --bubble-rim: light-dark(var(--bubble-rim-light), var(--bubble-rim-dark));
+          --bubble-pop: light-dark(var(--bubble-pop-light), var(--bubble-pop-dark));
+        }
+      }
+    }
+
+    @layer base {
+      html {
+        accent-color: var(--accent);
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-cute);
+        line-height: 1.4;
+      }
+      body {
+        min-block-size: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-inline: clamp(0.65rem, 3vw, 1.5rem);
+        padding-block: clamp(0.65rem, 2dvh, 1.25rem);
+        gap: clamp(0.65rem, 1.8dvh, 1rem);
+        overflow-x: clip;
+      }
+    }
+
+    @layer layout {
+      .topbar, .app-main, .app-footer {
+        inline-size: min(100%, 38rem);
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .brand-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .brand {
+        font-size: clamp(1.2rem, 1rem + 1.4vw, 1.65rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .brand-tld { color: var(--accent); }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .app-main {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.65rem, 1.8dvh, 1rem);
+      }
+    }
+
+    @layer components {
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        min-block-size: 2.75rem;
+        min-inline-size: 2.75rem;
+        padding-inline: 0.85rem;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        translate: 0px;
+        rotate: 0deg;
+        scale: 1;
+      }
+      .pill-btn.is-accent {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .hud {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.65rem 0.9rem;
+        padding: 0.85rem 1.05rem;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+      .score-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-inline-size: 0;
+      }
+      .score-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+      .score-value {
+        font-size: clamp(1.85rem, 1.3rem + 3vw, 2.55rem);
+        font-weight: 900;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        translate: 0px;
+        rotate: 0deg;
+        scale: 1;
+        transform-origin: left center;
+      }
+      .sync-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+        overflow-wrap: anywhere;
+      }
+      .sheet-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.45rem;
+      }
+      .sheet-meta {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .wrap-frame {
+        position: relative;
+        container-type: inline-size;
+        padding: clamp(0.8rem, 2.8vw, 1.25rem);
+        background: var(--sheet-bg);
+        border: 2.5px solid var(--sheet-border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .bubble-sheet {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(0.26rem, 1vw, 0.48rem);
+        --bubble-size: min(3.75rem, calc((100cqi - (var(--bubble-cols) - 1) * var(--bubble-gap)) / var(--bubble-cols)));
+      }
+      .bubble-row {
+        display: flex;
+        justify-content: center;
+        gap: var(--bubble-gap);
+        contain: layout style paint;
+      }
+      .bubble {
+        position: relative;
+        inline-size: var(--bubble-size);
+        block-size: var(--bubble-size);
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 2px solid var(--bubble-rim);
+        background: radial-gradient(circle at 34% 28%, var(--bubble-hi) 0%, var(--bubble-mid) 44%, var(--bubble-edge) 100%);
+        cursor: pointer;
+        padding: 0;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        translate: 0px;
+        rotate: 0deg;
+        scale: 1;
+      }
+      .bubble[aria-pressed="true"] {
+        background: var(--bubble-pop);
+        border-style: dashed;
+        scale: 0.91;
+        opacity: 0.78;
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+    }
+  </style>
+  <link rel="preload" href="/styles/app.css" as="style" id="app-css-preload">
+  <script>
+    {
+      const link = document.getElementById('app-css-preload');
+      if (link) {
+        const activate = () => { link.rel = 'stylesheet'; };
+        link.addEventListener('load', activate, { once: true });
+        link.addEventListener('error', activate, { once: true });
+        if (link.sheet) activate();
+      }
+    }
+  </script>
+  <noscript><link rel="stylesheet" href="/styles/app.css"></noscript>
+</head>
+<body>
+  <a href="#content" class="skip-link visually-hidden">Skip to bubble wrap</a>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <svg class="mascot" id="mascot" width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="mascot-grad" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="40%" stop-color="#FFC2E2"/>
+            <stop offset="100%" stop-color="#E02F7B"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="28" fill="url(#mascot-grad)" stroke="#FFFFFF" stroke-width="3"/>
+        <ellipse cx="22" cy="19" rx="8" ry="4" transform="rotate(-28 22 19)" fill="#FFFFFF" opacity="0.8"/>
+        <g class="mascot-eyes">
+          <circle cx="24" cy="32" r="2.8" fill="#341931"/>
+          <circle cx="40" cy="32" r="2.8" fill="#341931"/>
+          <circle cx="25" cy="31" r="1" fill="#FFFFFF"/>
+          <circle cx="41" cy="31" r="1" fill="#FFFFFF"/>
+        </g>
+        <ellipse cx="18" cy="37" rx="3.6" ry="2" fill="#FF3D8E" opacity="0.45"/>
+        <ellipse cx="46" cy="37" rx="3.6" ry="2" fill="#FF3D8E" opacity="0.45"/>
+        <path class="mascot-mouth" d="M27 38 Q32 43 37 38" fill="none" stroke="#341931" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="brand">popbubbles<span class="brand-tld">.lol</span></h1>
+    </div>
+
+    <nav class="topbar-actions" aria-label="App controls">
+      <button type="button" id="sound-toggle" class="pill-btn icon-only" aria-pressed="true" aria-label="Pop sound">
+        <svg class="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M19 5a9.5 9.5 0 0 1 0 14"/>
+        </svg>
+        <svg class="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="22" y1="9" x2="16" y2="15"/>
+          <line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+      </button>
+
+      <button type="button" id="style-btn" class="pill-btn icon-only" commandfor="style-popover" command="toggle-popover" aria-haspopup="true" aria-expanded="false" aria-label="Wrap style and settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>
+        </svg>
+      </button>
+
+      <button type="button" id="atproto-btn" class="pill-btn is-accent" commandfor="atproto-dialog" command="show-modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 10.8c-1.1-2.2-4.1-6.2-6.9-8.1C2.8 1.2 1.8 1.7 1.8 3.6c0 1 .5 6.8.9 7.8 1.1 3.3 4.8 4.4 8.2 3.8-4.9.8-6.4 3.5-3.6 6.2 4.1 3.9 5.9-.9 6.7-3.4.8 2.5 2.6 7.3 6.7 3.4 2.8-2.7 1.3-5.4-3.6-6.2 3.4.6 7.1-.5 8.2-3.8.4-1 .9-6.8.9-7.8 0-1.9-1-2.4-3.3-.9-2.8 1.9-5.8 5.9-6.9 8.1z"/>
+        </svg>
+        <span id="atproto-btn-label">ATproto sync</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="content" class="app-main" tabindex="-1">
+    <section class="hud">
+      <div class="score-group">
+        <span class="score-label">Bubbles popped</span>
+        <p id="score-value" class="score-value">0</p>
+        <span id="sync-line" class="sync-line">
+          <span class="status-dot" id="sync-dot" aria-hidden="true"></span>
+          <span id="sync-text">Saved on this device</span>
+        </span>
+      </div>
+
+      <div class="sheet-controls">
+        <span id="sheet-meta" class="sheet-meta">0 / 33 on sheet</span>
+        <button type="button" id="fresh-sheet-btn" class="pill-btn fresh-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Fresh sheet</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="wrap-frame">
+      <div class="wrap-perforation wrap-perforation-top" aria-hidden="true"></div>
+      <div id="bubble-sheet" class="bubble-sheet" role="group" aria-label="Poppable bubble wrap">
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 1"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 2"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 3"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 4"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 5"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 6"></button>
+        </div>
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 7"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 8"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 9"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 10"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 11"></button>
+        </div>
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 12"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 13"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 14"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 15"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 16"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 17"></button>
+        </div>
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 18"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 19"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 20"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 21"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 22"></button>
+        </div>
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 23"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 24"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 25"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 26"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 27"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 28"></button>
+        </div>
+        <div class="bubble-row">
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 29"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 30"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 31"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 32"></button>
+          <button type="button" class="bubble" aria-pressed="false" aria-label="Bubble 33"></button>
+        </div>
+      </div>
+      <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
+      <div class="wrap-perforation wrap-perforation-bottom" aria-hidden="true"></div>
+    </section>
+
+    <div class="quick-stats">
+      <div class="stat-group">
+        <span class="stat-chip stat-sparkle"><span class="sparkle-glyph" aria-hidden="true">★</span> <strong id="sparkle-count">0</strong> sparkles</span>
+        <span class="stat-chip"><strong id="sheets-cleared">0</strong> sheets cleared</span>
+      </div>
+      <span class="stat-chip" id="cheer-chip">Tap bubbles to pop!</span>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p class="footer-note">
+      Works offline · Stores scores in <code>lol.popbubbles.score</code>
+    </p>
+    <button type="button" id="install-btn" class="pill-btn install-btn" hidden>Install app</button>
+  </footer>
+
+  <!-- Style & Preferences Popover -->
+  <div id="style-popover" class="style-popover" popover="auto" role="dialog" aria-labelledby="style-popover-title">
+    <div class="popover-head">
+      <h2 id="style-popover-title">Wrap settings</h2>
+      <button type="button" class="icon-close" commandfor="style-popover" command="hide-popover" aria-label="Close wrap settings">×</button>
+    </div>
+
+    <fieldset class="pack-fieldset">
+      <legend>Bubble wrap flavor</legend>
+      <div class="pack-options">
+        <label class="pack-option">
+          <input type="radio" name="pack" value="candy" checked>
+          <span class="pack-swatch swatch-candy" aria-hidden="true"></span>
+          <span>Cotton Candy</span>
+        </label>
+        <label class="pack-option">
+          <input type="radio" name="pack" value="mint">
+          <span class="pack-swatch swatch-mint" aria-hidden="true"></span>
+          <span>Mint Fizz</span>
+        </label>
+        <label class="pack-option">
+          <input type="radio" name="pack" value="peach">
+          <span class="pack-swatch swatch-peach" aria-hidden="true"></span>
+          <span>Sunny Peach</span>
+        </label>
+        <label class="pack-option">
+          <input type="radio" name="pack" value="clear">
+          <span class="pack-swatch swatch-clear" aria-hidden="true"></span>
+          <span>Classic Clear</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="toggle-list">
+      <label class="check-row" for="opt-faces">
+        <input type="checkbox" id="opt-faces">
+        <span>Cute bubble faces</span>
+      </label>
+      <label class="check-row" for="opt-autorefill">
+        <input type="checkbox" id="opt-autorefill" checked>
+        <span>Auto-refill cleared sheet</span>
+      </label>
+      <label class="check-row" for="opt-haptics">
+        <input type="checkbox" id="opt-haptics" checked>
+        <span>Vibration haptics</span>
+      </label>
+    </div>
+
+    <div class="theme-row">
+      <span>Appearance</span>
+      <button type="button" id="theme-toggle" class="pill-btn compact-btn">Use dark theme</button>
+    </div>
+  </div>
+
+  <!-- ATproto Sign-In & Sync Modal Dialog -->
+  <dialog id="atproto-dialog" class="atproto-dialog" closedby="any" aria-labelledby="atproto-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="atproto-dialog-title">Save to the ATmosphere</h2>
+        <button type="button" class="icon-close" commandfor="atproto-dialog" command="close" aria-label="Close ATproto dialog">×</button>
+      </div>
+
+      <p class="dialog-intro">
+        Connect your Atmosphere handle or DID to store your bubble-popping score in your own repository.
+      </p>
+
+      <div class="scope-badge">
+        <span class="scope-label">OAuth scope</span>
+        <code>atproto repo:lol.popbubbles.score</code>
+      </div>
+
+      <div id="loopback-warning" class="callout-box" hidden>
+        <p>Local ATproto OAuth requires a loopback IP origin (<code>127.0.0.1</code>) instead of <code>localhost</code> so your browser session matches the redirect.</p>
+        <a id="loopback-switch-link" class="pill-btn compact-btn" href="#">Open on 127.0.0.1</a>
+      </div>
+
+      <!-- Signed-out Form -->
+      <form id="atproto-form" class="atproto-form" action="#sync" method="POST">
+        <div class="field">
+          <label for="atproto-id">Atmosphere handle or DID</label>
+          <span id="atproto-hint" class="hint">Format: alice.bsky.social or did:plc:...</span>
+          <input
+            type="text"
+            id="atproto-id"
+            name="identifier"
+            required
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            inputmode="url"
+            enterkeyhint="go"
+            placeholder="alice.bsky.social"
+            pattern="^(@?[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)+|did:(plc|web):[a-zA-Z0-9._:%\-]+)$"
+            aria-describedby="atproto-hint"
+            aria-errormessage="atproto-error"
+          >
+          <div id="atproto-error" class="error-msg" role="status">
+            <span class="error-icon" aria-hidden="true">!</span>
+            <span id="atproto-error-text">Enter a valid handle (e.g. alice.bsky.social) or DID (did:plc:...).</span>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="submit" id="atproto-signin-btn" class="pill-btn is-accent">Sign in &amp; save score</button>
+          <button type="button" id="atproto-peek-btn" class="pill-btn">Look up public score</button>
+        </div>
+      </form>
+
+      <!-- Signed-in Account Panel -->
+      <div id="atproto-connected" class="connected-panel" hidden>
+        <dl class="account-dl">
+          <div>
+            <dt>Account</dt>
+            <dd id="acc-handle">—</dd>
+          </div>
+          <div>
+            <dt>DID</dt>
+            <dd><code id="acc-did">—</code></dd>
+          </div>
+          <div>
+            <dt>Record</dt>
+            <dd><code id="acc-uri">at://.../lol.popbubbles.score/self</code></dd>
+          </div>
+          <div>
+            <dt>Sync state</dt>
+            <dd id="acc-sync-state">—</dd>
+          </div>
+        </dl>
+        <div class="dialog-actions">
+          <button type="button" id="atproto-sync-now-btn" class="pill-btn is-accent">Sync now</button>
+          <button type="button" id="atproto-signout-btn" class="pill-btn">Sign out</button>
+        </div>
+      </div>
+
+      <div id="atproto-status" class="atproto-status" role="status" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Toast stack (popover="manual" notifications) -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Centralized screen-reader live regions -->
+  <div id="live-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-assertive" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

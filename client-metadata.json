@@ -1,0 +1,20 @@
+{
+  "client_id": "https://popbubbles.lol/client-metadata.json",
+  "client_name": "PopBubbles.lol",
+  "client_uri": "https://popbubbles.lol",
+  "logo_uri": "https://popbubbles.lol/icons/icon-192.png",
+  "redirect_uris": [
+    "https://popbubbles.lol/"
+  ],
+  "scope": "atproto repo:lol.popbubbles.score",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}
