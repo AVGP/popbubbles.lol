@@ -5,7 +5,7 @@
  * - Never caches non-GET requests or cross-origin ATproto/PDS responses
  */
 
-const CACHE_VERSION = 'popbubbles-v3';
+const CACHE_VERSION = 'popbubbles-v4';
 const MAX_CACHE_ENTRIES = 40;
 
 const APP_SHELL = [

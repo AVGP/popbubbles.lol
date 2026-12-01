@@ -98,8 +98,8 @@
         --radius-lg: 1.75rem;
         --radius-pill: 999px;
         --bubble-cols: 6;
-        --bubble-gap: clamp(0.32rem, 1.3vw, 0.58rem);
-        --bubble-size: clamp(2.85rem, 12vw, 3.7rem);
+        --bubble-gap: clamp(0.38rem, 1.5vw, 0.62rem);
+        --bubble-size: clamp(2.4rem, 10.5vw, 3.45rem);
         --in-oklab: ;
         --in-oklch: ;
       }
@@ -306,7 +306,8 @@
       .wrap-frame {
         position: relative;
         container-type: inline-size;
-        padding: clamp(0.8rem, 2.8vw, 1.25rem);
+        contain: layout style paint;
+        padding: clamp(0.85rem, 3vw, 1.35rem);
         background: var(--sheet-bg);
         border: 2.5px solid var(--sheet-border);
         border-radius: var(--radius-lg);
@@ -316,21 +317,22 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: clamp(0.26rem, 1vw, 0.48rem);
-        --bubble-size: min(3.75rem, calc((100cqi - (var(--bubble-cols) - 1) * var(--bubble-gap)) / var(--bubble-cols)));
+        padding: 0.45rem 0.5rem;
+        gap: clamp(0.42rem, 1.5vw, 0.64rem);
+        --bubble-size: min(3.45rem, calc((100cqi - 1.1rem - (var(--bubble-cols) - 1) * var(--bubble-gap)) / var(--bubble-cols)));
       }
       .bubble-row {
         display: flex;
         justify-content: center;
         gap: var(--bubble-gap);
-        contain: layout style paint;
+        contain: layout style;
       }
       .bubble {
         position: relative;
         inline-size: var(--bubble-size);
         block-size: var(--bubble-size);
-        min-inline-size: 2.75rem;
-        min-block-size: 2.75rem;
+        min-inline-size: 2.25rem;
+        min-block-size: 2.25rem;
         flex-shrink: 0;
         border-radius: 50%;
         border: 2px solid var(--bubble-rim);
