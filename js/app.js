@@ -353,13 +353,28 @@ function setDialogStatus(message, tone = 'info') {
 
 // --- Bubble Sheet Management ---
 
-function pickStarBubble() {
+const MIN_STAR_BUBBLES = 0;
+const MAX_STAR_BUBBLES = 3;
+
+function pickStarIndices(bubbleCount) {
+  const starCount = Math.min(
+    bubbleCount,
+    MIN_STAR_BUBBLES + Math.floor(Math.random() * (MAX_STAR_BUBBLES - MIN_STAR_BUBBLES + 1))
+  );
+  const indices = new Set();
+  while (indices.size < starCount) {
+    indices.add(Math.floor(Math.random() * bubbleCount));
+  }
+  return indices;
+}
+
+function pickStarBubbles() {
   const bubbles = sheetEl.querySelectorAll('.bubble');
   sheetTotalCount = bubbles.length;
   sheetPoppedCount = 0;
-  const starIdx = Math.floor(Math.random() * bubbles.length);
+  const starIndices = pickStarIndices(bubbles.length);
   bubbles.forEach((b, i) => {
-    const isStar = i === starIdx;
+    const isStar = starIndices.has(i);
     b.classList.toggle('is-star', isStar);
     b.setAttribute('aria-label', isStar ? `Star bubble ${i + 1}` : `Bubble ${i + 1}`);
   });
@@ -403,13 +418,13 @@ async function buildFreshSheet({ animate = true } = {}) {
   }
 
   const bubbles = Array.from(sheetEl.querySelectorAll('.bubble'));
-  const starIdx = Math.floor(Math.random() * bubbles.length);
+  const starIndices = pickStarIndices(bubbles.length);
   sheetTotalCount = bubbles.length;
   sheetPoppedCount = 0;
 
   for (let i = 0; i < bubbles.length; i++) {
     const b = bubbles[i];
-    const isStar = i === starIdx;
+    const isStar = starIndices.has(i);
     b.setAttribute('aria-pressed', 'false');
     b.classList.remove('is-popping', 'is-inflating');
     b.classList.toggle('is-star', isStar);
@@ -938,7 +953,7 @@ async function boot() {
   initBurstPool();
   syncSoundUi();
   syncThemeToggleUi();
-  pickStarBubble();
+  pickStarBubbles();
   renderHud();
 
   // Upgrade grid softly on wider screens without shifting initial narrow mobile layout
